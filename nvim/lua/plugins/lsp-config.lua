@@ -27,6 +27,7 @@ return {
         "Require stack",
         "Failed to load config", -- extends a missing shareable config
         "Cannot find module",
+        "Cannot find package", -- ESM import of a missing dependency (eslint.config.mjs)
       }
       local orig_notify = vim.notify
       vim.notify = function(msg, level, opts)
