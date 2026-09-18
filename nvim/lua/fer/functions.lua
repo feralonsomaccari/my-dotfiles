@@ -273,3 +273,34 @@ end
 
 vim.keymap.set("n", "<leader>jo", open_jira_issue,
 	{ noremap = true, silent = true, desc = "Open Jira issue in browser" })
+
+--[[
+##################################################
+#         COPY RELATIVE FILE PATH                #
+##################################################
+]]
+-- Copy the current file path relative to the git repo root (falls back to cwd).
+local function copy_relative_path()
+	local file = vim.api.nvim_buf_get_name(0)
+	if file == "" then
+		vim.notify("No file in buffer", vim.log.levels.WARN)
+		return
+	end
+	file = vim.fn.fnamemodify(file, ":p")
+
+	local root = vim.fn.systemlist({ "git", "-C", vim.fn.fnamemodify(file, ":h"), "rev-parse", "--show-toplevel" })[1]
+	if vim.v.shell_error ~= 0 or not root or root == "" then
+		root = vim.uv.cwd()
+	end
+
+	local path = file
+	if root and file:sub(1, #root + 1) == root .. "/" then
+		path = file:sub(#root + 2)
+	end
+
+	vim.fn.setreg("+", path)
+	vim.notify("Copied: " .. path, vim.log.levels.INFO)
+end
+
+vim.keymap.set("n", "<leader>gn", copy_relative_path,
+	{ noremap = true, silent = true, desc = "Copy file path relative to repo root" })
