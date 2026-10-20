@@ -246,7 +246,7 @@ function ToggleJiraPopup()
 	OpenJiraInPopup(vim.g.jira_content)
 end
 
-vim.keymap.set("n", "<leader>jt", ToggleJiraPopup,
+vim.keymap.set("n", "<leader>Jt", ToggleJiraPopup,
 	{ noremap = true, silent = true, desc = "Toggle Jira issue popup" })
 
 -- Open the current branch's Jira issue in the browser.
@@ -271,7 +271,7 @@ local function open_jira_issue()
 	vim.ui.open(server .. "/browse/" .. issue)
 end
 
-vim.keymap.set("n", "<leader>jo", open_jira_issue,
+vim.keymap.set("n", "<leader>Jo", open_jira_issue,
 	{ noremap = true, silent = true, desc = "Open Jira issue in browser" })
 
 --[[

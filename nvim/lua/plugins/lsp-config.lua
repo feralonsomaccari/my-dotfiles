@@ -121,12 +121,14 @@ return {
       })
 
       vim.keymap.set("n", "<leader>ff", vim.lsp.buf.format, {})
+      -- Jump straight to the first definition (like F12 in VS Code).
       vim.keymap.set("n", "<leader>j", function()
         vim.lsp.buf.definition({
           on_list = function(options)
             if options and options.items and #options.items > 0 then
               local item = options.items[1]
-              vim.cmd("edit " .. item.filename)
+              vim.cmd("normal! m'")
+              vim.cmd("edit " .. vim.fn.fnameescape(item.filename))
               vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
             end
           end,
