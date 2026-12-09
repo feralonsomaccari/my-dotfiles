@@ -117,3 +117,6 @@ fi
 zstyle ':fzf-tab:*' accept-line enter
 [ -f ~/.fzf-tab/fzf-tab.zsh ] && source ~/.fzf-tab/fzf-tab.zsh
 
+
+# bun completions
+[ -s "/Users/feralonsomaccari/.bun/_bun" ] && source "/Users/feralonsomaccari/.bun/_bun"

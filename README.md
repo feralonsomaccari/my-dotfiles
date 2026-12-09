@@ -23,6 +23,7 @@ Existing files are backed up to `*.bak`. this will never installs anything for y
 | News        | `newsboat/`           |
 | Media       | `mpv/` (+ yt-dlp)     |
 | Mobile      | `termux/`             |
+| Browser     | `surfingkeys/`        |
 
 ## Machine-specific config
 
