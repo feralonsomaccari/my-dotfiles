@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Clean up text copied from a tmux pane before it goes to the clipboard.
+#
+# TUIs like Claude Code wrap long lines themselves (hard newlines) and indent
+# their output, so a raw copy pastes with broken lines and extra leading spaces.
+#
+#   tmux-clean-copy          strip trailing whitespace + common indentation (safe for code)
+#   tmux-clean-copy --join   also join wrapped lines back into paragraphs (for prose)
+#
+# Reads stdin, writes to the system clipboard.
+
+join=0
+[ "$1" = "--join" ] && join=1
+
+if command -v pbcopy >/dev/null 2>&1; then
+  clip() { pbcopy; }
+else
+  clip() { xclip -in -selection clipboard; }
+fi
+
+awk -v join="$join" '
+  { sub(/[ \t\r]+$/, ""); lines[NR] = $0 }
+  END {
+    # smallest indentation among non-blank lines
+    min = -1
+    for (i = 1; i <= NR; i++) {
+      if (lines[i] == "") continue
+      match(lines[i], /^ */)
+      if (min < 0 || RLENGTH < min) min = RLENGTH
+    }
+    if (min < 0) min = 0
+
+    para = ""; out = ""; first = 1
+    for (i = 1; i <= NR; i++) {
+      l = substr(lines[i], min + 1)
+      if (!join) { emit(l); continue }
+
+      t = l; sub(/^ +/, "", t)
+      if (t == "") { flush(); emit(""); continue }
+      # lines that start a new block: lists, headings, quotes, fences, tables
+      if (t ~ /^([-*+>#|`]|[0-9]+[.)] |•|●|⎿)/) { flush(); para = l; continue }
+      para = (para == "") ? l : para " " t
+    }
+    flush()
+    printf "%s", out
+  }
+  function flush() { if (para != "") { emit(para); para = "" } }
+  function emit(s) { out = first ? s : out "\n" s; first = 0 }
+' | clip
