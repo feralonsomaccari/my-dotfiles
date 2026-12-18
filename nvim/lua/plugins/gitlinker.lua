@@ -12,6 +12,18 @@ return {
     local actions = require("gitlinker.actions")
     local hosts = require("gitlinker.hosts")
 
+    local function github_url(url_data)
+      url_data.rev = "main"
+      return hosts.get_github_type_url(url_data)
+    end
+
+    local callbacks = { ["github.com"] = github_url }
+    -- Extra GitHub Enterprise host, set in ~/.zshrc.local (not in git)
+    local work_host = vim.env.GITLINKER_WORK_HOST
+    if work_host and work_host ~= "" then
+      callbacks[work_host] = github_url
+    end
+
     gitlinker.setup({
       opts = {
         action_callback = actions.open_in_browser,
@@ -19,16 +31,7 @@ return {
         add_current_line_on_normal_mode = false,
         mappings = nil,
       },
-      callbacks = {
-        ["github.example.com"] = function(url_data)
-          url_data.rev = "main"
-          return hosts.get_github_type_url(url_data)
-        end,
-        ["github.com"] = function(url_data)
-          url_data.rev = "main"
-          return hosts.get_github_type_url(url_data)
-        end,
-      },
+      callbacks = callbacks,
     })
 
     vim.keymap.set("n", "<leader>gy", function() gitlinker.get_buf_range_url('n') end,
